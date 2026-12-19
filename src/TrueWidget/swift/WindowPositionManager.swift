@@ -5,6 +5,7 @@ import SwiftUI
 class WindowPositionManager {
   private let window: NSWindow
   private let userSettings: UserSettings
+  var widgetFrame: CGRect?
 
   init(window: NSWindow, userSettings: UserSettings) {
     self.window = window
@@ -12,21 +13,33 @@ class WindowPositionManager {
   }
 
   func updateWindowPosition() {
-    let frameOrigin = windowFrameOrigin(window)
-    window.setFrameOrigin(frameOrigin)
+    guard let screenFrame = availableScreenFrame(),
+      let position = WidgetPosition(rawValue: userSettings.widgetPosition)
+    else {
+      window.setFrameOrigin(.zero)
+      return
+    }
+
+    let windowSize = window.frame.size
+    let widget = widgetFrame ?? CGRect(origin: .zero, size: windowSize)
+    // SwiftUI measures from the top of the window, while AppKit measures from the bottom.
+    let origin = CGPoint(
+      x: position.isLeft
+        ? screenFrame.minX + userSettings.widgetOffsetX - widget.minX
+        : screenFrame.maxX - userSettings.widgetOffsetX - widget.maxX,
+      y: position.isTop
+        ? screenFrame.maxY - userSettings.widgetOffsetY - (windowSize.height - widget.minY)
+        : screenFrame.minY + userSettings.widgetOffsetY - (windowSize.height - widget.maxY))
+    if window.frame.origin != origin {
+      window.setFrameOrigin(origin)
+    }
   }
 
-  private func windowFrameOrigin(_ window: NSWindow) -> CGPoint {
-    var origin = NSPoint.zero
-
+  func availableScreenFrame() -> CGRect? {
     if let mainScreen = NSScreen.main {
-      //
-      // Determine screen
-      //
-
       var screen = mainScreen
       if let widgetScreen = WidgetScreen(rawValue: userSettings.widgetScreen) {
-        NSScreen.screens.forEach { s in
+        for s in NSScreen.screens {
           //
           // +--------------------+--------------------+--------------------+
           // |                    |                    |                    |
@@ -115,42 +128,9 @@ class WindowPositionManager {
         }
       }
 
-      //
-      // Determine origin
-      //
-
-      let screenFrame =
-        userSettings.widgetAllowOverlappingWithDock ? screen.frame : screen.visibleFrame
-      if let widgetPosition = WidgetPosition(rawValue: userSettings.widgetPosition) {
-        switch widgetPosition {
-        case WidgetPosition.bottomLeft:
-          origin.x = screenFrame.origin.x + userSettings.widgetOffsetX
-          origin.y = screenFrame.origin.y + userSettings.widgetOffsetY
-
-        case WidgetPosition.topLeft:
-          origin.x = screenFrame.origin.x + userSettings.widgetOffsetX
-          origin.y =
-            screenFrame.origin.y + screenFrame.size.height - window.frame.height
-            - userSettings.widgetOffsetY
-
-        case WidgetPosition.topRight:
-          origin.x =
-            screenFrame.origin.x + screenFrame.size.width - window.frame.width
-            - userSettings.widgetOffsetX
-          origin.y =
-            screenFrame.origin.y + screenFrame.size.height - window.frame.height
-            - userSettings.widgetOffsetY
-
-        default:
-          // WidgetPosition.bottomRight
-          origin.x =
-            screenFrame.origin.x + screenFrame.size.width - window.frame.width
-            - userSettings.widgetOffsetX
-          origin.y = screenFrame.origin.y + userSettings.widgetOffsetY
-        }
-      }
+      return userSettings.widgetAllowOverlappingWithDock ? screen.frame : screen.visibleFrame
     }
 
-    return origin
+    return nil
   }
 }

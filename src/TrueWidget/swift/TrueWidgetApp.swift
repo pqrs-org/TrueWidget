@@ -266,7 +266,7 @@ class MainWindowController: NSWindowController, NSWindowDelegate {
     window.level = NSWindow.Level(userSettings.widgetWindowLevel)
     window.collectionBehavior.insert(.canJoinAllSpaces)
     window.collectionBehavior.insert(.ignoresCycle)
-    window.contentView = NSHostingView(
+    window.contentView = WidgetHostingView(
       rootView: ContentView(window: window, userSettings: userSettings)
         .openSettingsAccess()
     )
@@ -290,5 +290,11 @@ class MainWindowController: NSWindowController, NSWindowDelegate {
     // To ensure that the window position is updated only after resizing is fully completed,
     // windowDidResize should be used. Therefore, implementing NSWindowDelegate is necessary.
     postWindowPositionUpdateNeededNotification()
+  }
+}
+
+private final class WidgetHostingView<Content: View>: NSHostingView<Content> {
+  override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
+    true
   }
 }

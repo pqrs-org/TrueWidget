@@ -2,6 +2,12 @@ import Foundation
 
 let helperServiceName = "org.pqrs.TrueWidget.Helper"
 
+struct DockBadge: Codable, Equatable {
+  let appName: String
+  let label: String
+  let appURL: URL?
+}
+
 @objc
 protocol HelperProtocol {
   //
@@ -15,6 +21,8 @@ protocol HelperProtocol {
   //
 
   func bundleVersions(paths: [String], reply: @escaping ([String: [String: String]]) -> Void)
+
+  func dockBadges(requestAccess: Bool, reply: @escaping @Sendable (Data?) -> Void)
 
   //
   // TopCommand

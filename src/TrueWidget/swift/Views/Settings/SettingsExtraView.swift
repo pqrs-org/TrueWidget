@@ -2,6 +2,9 @@ import SwiftUI
 
 struct SettingsExtraView: View {
   var body: some View {
-    SettingsAutoVolumeUnmounterView()
+    VStack(alignment: .leading, spacing: 25.0) {
+      SettingsDockBadgesView()
+      SettingsAutoVolumeUnmounterView()
+    }
   }
 }

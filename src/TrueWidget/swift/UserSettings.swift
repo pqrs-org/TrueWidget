@@ -7,6 +7,16 @@ enum WidgetPosition: String {
   case bottomRight
   case topLeft
   case topRight
+
+  var isLeft: Bool { self == .bottomLeft || self == .topLeft }
+  var isTop: Bool { self == .topLeft || self == .topRight }
+}
+
+enum DockBadgesPosition: String {
+  case above
+  case below
+  case left
+  case right
 }
 
 enum WidgetScreen: String {
@@ -80,6 +90,13 @@ final class UserSettings: ObservableObject {
   @AppStorage("widgetScreen") var widgetScreen: String = WidgetScreen.primary.rawValue
   @AppStorage("widgetFadeOutDuration") var widgetFadeOutDuration: Double = 500.0
   @AppStorage("widgetAppearance") var widgetAppearance: String = WidgetAppearance.normal.rawValue
+  @AppStorage("showDockBadges") var showDockBadges = false
+  @AppStorage("dockBadgesClickToFocus") var dockBadgesClickToFocus = true
+  @AppStorage("dockBadgesAlwaysRed") var dockBadgesAlwaysRed = false
+  @AppStorage("dockBadgesPosition") var dockBadgesPosition = DockBadgesPosition.above.rawValue
+  @AppStorage("dockBadgesWidth") var dockBadgesWidth = 250.0
+  @AppStorage("dockBadgesFontSize") var dockBadgesFontSize = 24.0
+  @AppStorage("dockBadgesIconSize") var dockBadgesIconSize = 64.0
 
   //
   // Operating system

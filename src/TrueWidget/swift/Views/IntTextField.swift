@@ -5,7 +5,7 @@ struct IntTextField: View {
   // When a formatter is applied directly to a TextField, unintended changes to the content may occur during input.
   // Specifically, the moment the input content is cleared, the minimum value is automatically entered.
   // To avoid this, do not apply the formatter directly to the TextField; instead, apply the formatting in the onChange event.
-  @State private var text = ""
+  @State private var text: String
   @State private var error = false
 
   private let step: Int
@@ -20,16 +20,17 @@ struct IntTextField: View {
     width: CGFloat
   ) {
     _value = value
-    text = String(value.wrappedValue)
-
     self.step = step
     self.range = range
     self.width = width
 
-    formatter = NumberFormatter()
+    let formatter = NumberFormatter()
     formatter.numberStyle = .none
     formatter.minimum = NSNumber(value: range.lowerBound)
     formatter.maximum = NSNumber(value: range.upperBound)
+    self.formatter = formatter
+    let currentValue = value.wrappedValue
+    text = formatter.string(for: currentValue) ?? String(currentValue)
   }
 
   var body: some View {
