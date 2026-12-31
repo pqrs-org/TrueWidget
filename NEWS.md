@@ -1,5 +1,12 @@
 # Changelog
 
+## Beta
+
+- ✨ New Features
+    - Added Dock badge display under Settings → Extra. It shows the app icon, name, and badge text next to the widget.
+- 🐛 Bug Fixes
+    - Fixed blank initial values in numeric settings fields.
+
 ## TrueWidget 2.6.0
 
 - [📦 Download](https://github.com/pqrs-org/TrueWidget/releases/download/v2.6.0/TrueWidget-2.6.0.dmg)
