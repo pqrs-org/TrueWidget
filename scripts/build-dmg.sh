@@ -67,7 +67,7 @@ else
 fi
 
 if [[ -n "${PQRS_ORG_CODE_SIGN_IDENTITY:-}" ]]; then
-    /usr/bin/codesign --sign "$PQRS_ORG_CODE_SIGN_IDENTITY" "$finished_dmg"
+    /usr/bin/codesign --timestamp --sign "$PQRS_ORG_CODE_SIGN_IDENTITY" "$finished_dmg"
 fi
 
 mv -f "$finished_dmg" "$2"

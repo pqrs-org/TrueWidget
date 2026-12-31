@@ -34,6 +34,11 @@ codesign:
 	bash ../scripts/codesign.sh build/Release/TrueWidget.app/Contents/Frameworks/Sparkle.framework/Versions/B/Autoupdate
 	bash ../scripts/codesign.sh build/Release/TrueWidget.app/Contents/Frameworks/Sparkle.framework/Versions/B/Updater.app
 	bash ../scripts/codesign.sh build/Release/TrueWidget.app/Contents/Frameworks/Sparkle.framework
+# Swift runtime libraries embedded by Xcode
+	set -e; for library in build/Release/TrueWidget.app/Contents/Frameworks/libswift*.dylib; do \
+		[ -f "$$library" ] || continue; \
+		bash ../scripts/codesign.sh "$$library"; \
+	done
 # TrueWidget
 	bash ../scripts/codesign.sh build/Release/TrueWidget.app $(CURDIR)/TrueWidget/TrueWidget.entitlements
 
