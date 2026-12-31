@@ -10,7 +10,8 @@ enum TabTag: String {
   case compact
   case update
   case action
-  case extra
+  case dock
+  case volumes
 }
 
 struct SettingsView: View {
@@ -74,11 +75,17 @@ struct SettingsView: View {
         }
         .tag(TabTag.action)
 
-      SettingsExtraView()
+      SettingsDockBadgesView()
         .tabItem {
-          Label("Extra", systemImage: "puzzlepiece.extension")
+          Label("Dock", systemImage: "puzzlepiece.extension")
         }
-        .tag(TabTag.extra)
+        .tag(TabTag.dock)
+
+      SettingsAutoVolumeUnmounterView()
+        .tabItem {
+          Label("Volumes", systemImage: "puzzlepiece.extension")
+        }
+        .tag(TabTag.volumes)
     }
     .scenePadding()
     .frame(width: 800)

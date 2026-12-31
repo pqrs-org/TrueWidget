@@ -20,10 +20,22 @@ struct SettingsAutoVolumeUnmounterView: View {
   var body: some View {
     GroupBox(label: Text("Automatic volume unmounting")) {
       VStack(alignment: .leading, spacing: 12.0) {
-        Label(
-          "Volumes selected here are automatically unmounted once when TrueWidget launches.",
-          systemImage: InfoBorder.icon
-        )
+        VStack(alignment: .leading, spacing: 8) {
+          Label(
+            """
+            Volumes selected here are automatically unmounted once when TrueWidget launches. \
+            This feature requires the TrueWidget Privileged Helper.
+            """,
+            systemImage: InfoBorder.icon
+          )
+
+          if !daemonEnabled {
+            Button("Set Up Privileged Helper...") {
+              daemonEnabled = PrivilegedDaemonClient.shared.registerDaemon()
+              SMAppService.openSystemSettingsLoginItems()
+            }
+          }
+        }
         .modifier(InfoBorder())
 
         Toggle(isOn: $userSettings.autoVolumeUnmounterEnabled) {
@@ -40,21 +52,12 @@ struct SettingsAutoVolumeUnmounterView: View {
         }
 
         if userSettings.autoVolumeUnmounterEnabled && !daemonEnabled {
-          VStack(alignment: .leading, spacing: 12.0) {
-            Label(
-              "To unmount volumes, the TrueWidget Privileged Helper must be enabled.",
-              systemImage: WarningBorder.icon
-            )
-
-            Button(
-              action: {
-                SMAppService.openSystemSettingsLoginItems()
-              },
-              label: {
-                Text("Open System Settings...")
-              }
-            )
-          }
+          Label(
+            "To unmount volumes, the TrueWidget Privileged Helper must be enabled.",
+            systemImage: WarningBorder.icon
+          )
+          .lineLimit(nil)
+          .fixedSize(horizontal: false, vertical: true)
           .modifier(WarningBorder())
         }
 

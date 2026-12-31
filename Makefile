@@ -41,14 +41,17 @@ staple:
 check-staple:
 	@xcrun stapler validate TrueWidget-$(VERSION).dmg
 
-swift-format:
-	$(MAKE) -C src swift-format
+.PHONY: format swift-format xcode-project-format prettier-format
+format: swift-format xcode-project-format prettier-format
 
-.PHONY: format xcode-project-format
-format: xcode-project-format
+swift-format:
+	git ls-files -z -- '*.swift' | xargs -0 xcrun swift-format format --in-place
 
 xcode-project-format:
 	xcrun xcprojformatter --update src/TrueWidget.xcodeproj
+
+prettier-format:
+	git ls-files -z -- '*.md' | xargs -0 prettier --write
 
 swiftlint:
 	swiftlint

@@ -54,7 +54,7 @@ run:
 	make log
 
 swift-format:
-	find . -name '*.swift' -print0 | xargs -0 swift-format -i
+	$(MAKE) -C .. swift-format
 
 install:
 	rsync -a --delete build/Release/TrueWidget.app /Applications
