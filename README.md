@@ -29,7 +29,6 @@ System Requirements:
 - Xcode 16.2+
 - Command Line Tools for Xcode
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen)
-- [create-dmg](https://github.com/sindresorhus/create-dmg)
 
 ### Steps
 
