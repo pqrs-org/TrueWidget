@@ -51,7 +51,6 @@ xcode: update-version
 
 run:
 	open build/Release/TrueWidget.app
-	make log
 
 swift-format:
 	$(MAKE) -C .. swift-format

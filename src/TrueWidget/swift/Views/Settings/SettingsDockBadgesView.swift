@@ -16,11 +16,11 @@ struct SettingsDockBadgesView: View {
           if userSettings.showDockBadges && userSettings.hasDockBadgeAccess == false {
             Text(permissionInstructions)
               .font(.caption)
+          }
 
-            Button("Open System Settings...") {
-              if let settingsURL = permissionSettingsURL {
-                openURL(settingsURL)
-              }
+          Button("Open System Settings...") {
+            if let settingsURL = permissionSettingsURL {
+              openURL(settingsURL)
             }
           }
         }
@@ -102,8 +102,7 @@ struct SettingsDockBadgesView: View {
     if #available(macOS 27.3, *) {
       return """
         Showing Dock badges requires access to the Dock through System & App Protection Override. \
-        Full override grants broad access to your Mac. For Dock badges, TrueWidget reads only the Dock. \
-        Open the Live Activity in the menu bar to see which apps macOS reports TrueWidget accessing.
+        Full override grants broad access to your Mac. For Dock badges, TrueWidget reads only the Dock.
         """
     }
     return "Showing Dock badges requires macOS accessibility permission to read the Dock."
