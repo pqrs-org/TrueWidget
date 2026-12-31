@@ -67,7 +67,14 @@ else
 fi
 
 if [[ -n "${PQRS_ORG_CODE_SIGN_IDENTITY:-}" ]]; then
-    /usr/bin/codesign --timestamp --sign "$PQRS_ORG_CODE_SIGN_IDENTITY" "$finished_dmg"
+    identity_name=$(bash "$(dirname "$0")/get-codesign-identity.sh" --name)
+    if [[ -z "$identity_name" ]]; then
+        echo "The configured code signing identity is unavailable." >&2
+        exit 1
+    fi
+    if [[ "$identity_name" == "Developer ID Application: "* ]]; then
+        /usr/bin/codesign --timestamp --sign "$PQRS_ORG_CODE_SIGN_IDENTITY" "$finished_dmg"
+    fi
 fi
 
 mv -f "$finished_dmg" "$2"

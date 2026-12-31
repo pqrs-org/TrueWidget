@@ -1,13 +1,11 @@
 all: update-version
-	bash run-xcodebuild.sh $(XCODEBUILD_FLAGS)
+	xcodebuild -project TrueWidget.xcodeproj -configuration Release -alltargets SYMROOT="$(CURDIR)/build" $(XCODEBUILD_FLAGS)
 # Copy LaunchDaemons
 	mkdir -p 'build/Release/TrueWidget Privileged Helper.app/Contents/Library'
 	cp -r PrivilegedHelper/LaunchDaemons 'build/Release/TrueWidget Privileged Helper.app/Contents/Library'
 # Copy TrueWidget Privileged Helper.app
 	mkdir -p 'build/Release/TrueWidget.app/Contents/Helpers'
 	cp -r 'build/Release/TrueWidget Privileged Helper.app' 'build/Release/TrueWidget.app/Contents/Helpers'
-# Copy embedded.provisionprofile
-	cp TrueWidget/TrueWidget.provisionprofile build/Release/TrueWidget.app/Contents/embedded.provisionprofile
 	$(MAKE) codesign
 	$(MAKE) -C .. clean-launch-services-database
 

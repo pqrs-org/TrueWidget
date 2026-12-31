@@ -1,5 +1,4 @@
 VERSION = `head -n 1 version`
-NOTARY_PROFILE = pqrs.org notarization
 
 all:
 	$(MAKE) gitclean
@@ -20,15 +19,17 @@ clean-launch-services-database:
 gitclean:
 	git clean -f -x -d
 
-notarize:
+.PHONY: notarized-dmg
+notarized-dmg: all
 	@set -e; \
+	notary_profile="$${NOTARY_PROFILE:-pqrs.org notarization}"; \
 	result=$$(xcrun notarytool submit "TrueWidget-$(VERSION).dmg" \
-		--keychain-profile "$(NOTARY_PROFILE)" --wait --output-format plist); \
+		--keychain-profile "$$notary_profile" --wait --output-format plist); \
 	status=$$(printf '%s\n' "$$result" | plutil -extract status raw -o - -); \
 	submission_id=$$(printf '%s\n' "$$result" | plutil -extract id raw -o - -); \
 	printf 'Notarization %s: %s\n' "$$submission_id" "$$status"; \
 	if [ "$$status" != Accepted ]; then \
-		xcrun notarytool log "$$submission_id" --keychain-profile "$(NOTARY_PROFILE)"; \
+		xcrun notarytool log "$$submission_id" --keychain-profile "$$notary_profile"; \
 		exit 1; \
 	fi
 	$(MAKE) staple
@@ -51,6 +52,3 @@ xcode-project-format:
 
 swiftlint:
 	swiftlint
-
-notarized-dmg: all
-	$(MAKE) notarize
