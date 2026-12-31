@@ -26,7 +26,7 @@ macOS 13 Ventura or later
 System Requirements:
 
 - macOS 26.6+
-- Xcode 27.2+
+- Xcode 27.3+
 - Command Line Tools for Xcode
 
 ### Get the source code
@@ -41,19 +41,19 @@ git submodule update --init --recursive --depth 1
 
 TrueWidget's privileged helper requires a signed app. For local development, you can create an **Apple Development** certificate with a free Apple Account.
 
-1. Open **Xcode > Settings > Apple Accounts** and add your Apple Account.
-2. Select the account, open **Manage Certificates**, and use the **+** button to create an **Apple Development** certificate.
-3. In Terminal, list the available signing identities:
+1.  Open **Xcode > Settings > Apple Accounts** and add your Apple Account.
+2.  Select the account, open **Manage Certificates**, and use the **+** button to create an **Apple Development** certificate.
+3.  In Terminal, list the available signing identities:
 
-   ```shell
-   security find-identity -p codesigning -v
-   ```
+    ```shell
+    security find-identity -p codesigning -v
+    ```
 
-4. Copy the hash next to your **Apple Development** identity and export it in the shell where you will build:
+4.  Copy the hash next to your **Apple Development** identity and export it in the shell where you will build:
 
-   ```shell
-   export PQRS_ORG_CODE_SIGN_IDENTITY=YOUR_IDENTITY_HASH
-   ```
+    ```shell
+    export PQRS_ORG_CODE_SIGN_IDENTITY=YOUR_IDENTITY_HASH
+    ```
 
 For public distribution and notarization, set the same variable to your **Developer ID Application** identity hash. [Apple Developer ID certificates](https://developer.apple.com/help/account/certificates/create-developer-id-certificates)
 
