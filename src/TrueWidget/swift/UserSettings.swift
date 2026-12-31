@@ -68,6 +68,8 @@ struct BundleSetting: Identifiable, Codable {
 }
 
 final class UserSettings: ObservableObject {
+  @Published var hasDockBadgeAccess: Bool?
+
   init() {
     initializeTimeZoneTimeSettings()
     initializeBundleSettings()

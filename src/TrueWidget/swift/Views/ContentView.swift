@@ -56,18 +56,23 @@ struct ContentView: View {
     .coordinateSpace(name: layoutSpace)
     .foregroundColor(.white)
     .task(id: userSettings.showDockBadges) {
-      guard userSettings.showDockBadges, !Task.isCancelled else { return }
-      _ = await HelperClient.shared.dockBadges(requestAccess: true)
-    }
-    .task(id: showsDockBadges) {
-      guard showsDockBadges else {
+      guard !Task.isCancelled else { return }
+      guard userSettings.showDockBadges else {
         dockBadges = []
+        userSettings.hasDockBadgeAccess = nil
         return
       }
 
+      var requestAccess = true
       while !Task.isCancelled {
-        let updated = await HelperClient.shared.dockBadges()
+        let snapshot = await HelperClient.shared.dockBadges(
+          requestAccess: requestAccess, includeBadges: showsDockBadges)
         guard !Task.isCancelled else { return }
+        requestAccess = false
+        if userSettings.hasDockBadgeAccess != snapshot?.hasAccess {
+          userSettings.hasDockBadgeAccess = snapshot?.hasAccess
+        }
+        let updated = showsDockBadges ? snapshot?.badges ?? [] : []
         if dockBadges != updated {
           dockBadges = updated
         }

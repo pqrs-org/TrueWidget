@@ -64,12 +64,27 @@ struct SettingsDockBadgesView: View {
             }
           }
 
-          Text("Allow access in System Settings → Privacy & Security → Accessibility.")
-            .font(.caption)
+          if userSettings.hasDockBadgeAccess == false {
+            Text(permissionInstructions)
+              .font(.caption)
+          }
         }
       }
       .padding()
       .frame(maxWidth: .infinity, alignment: .leading)
     }
+  }
+
+  private var permissionInstructions: LocalizedStringKey {
+    if #available(macOS 27.3, *) {
+      return """
+        In System Settings → Privacy & Security → System & App Protection Override,
+        click + to add TrueWidget. If Choose Apps lists Dock, allow access to it.
+        """
+    }
+    if #available(macOS 27, *) {
+      return "Go to System Settings → Privacy & Security → Device Control and Data Access."
+    }
+    return "Allow access in System Settings → Privacy & Security → Accessibility."
   }
 }

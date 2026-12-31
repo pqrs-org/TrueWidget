@@ -72,8 +72,11 @@ class HelperService: NSObject, NSXPCListenerDelegate, HelperProtocol {
     reply(versions)
   }
 
-  func dockBadges(requestAccess: Bool, reply: @escaping @Sendable (Data?) -> Void) {
-    reply(try? JSONEncoder().encode(DockBadges.read(requestAccess: requestAccess)))
+  func dockBadges(
+    requestAccess: Bool, includeBadges: Bool, reply: @escaping @Sendable (Data?) -> Void
+  ) {
+    let snapshot = DockBadges.read(requestAccess: requestAccess, includeBadges: includeBadges)
+    reply(try? JSONEncoder().encode(snapshot))
   }
 
   //

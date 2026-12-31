@@ -8,6 +8,11 @@ struct DockBadge: Codable, Equatable {
   let appURL: URL?
 }
 
+struct DockBadgeSnapshot: Codable {
+  let hasAccess: Bool
+  let badges: [DockBadge]
+}
+
 @objc
 protocol HelperProtocol {
   //
@@ -22,7 +27,8 @@ protocol HelperProtocol {
 
   func bundleVersions(paths: [String], reply: @escaping ([String: [String: String]]) -> Void)
 
-  func dockBadges(requestAccess: Bool, reply: @escaping @Sendable (Data?) -> Void)
+  func dockBadges(
+    requestAccess: Bool, includeBadges: Bool, reply: @escaping @Sendable (Data?) -> Void)
 
   //
   // TopCommand

@@ -17,7 +17,7 @@ public class HelperClient {
     return helperProxy
   }
 
-  func dockBadges(requestAccess: Bool = false) async -> [DockBadge] {
+  func dockBadges(requestAccess: Bool, includeBadges: Bool) async -> DockBadgeSnapshot? {
     connectIfNeeded()
 
     let data: Data? = await withCheckedContinuation { continuation in
@@ -29,13 +29,13 @@ public class HelperClient {
         continuation.resume(returning: nil)
         return
       }
-      proxy.dockBadges(requestAccess: requestAccess) { data in
+      proxy.dockBadges(requestAccess: requestAccess, includeBadges: includeBadges) { data in
         continuation.resume(returning: data)
       }
     }
 
-    guard let data else { return [] }
-    return (try? JSONDecoder().decode([DockBadge].self, from: data)) ?? []
+    guard let data else { return nil }
+    return try? JSONDecoder().decode(DockBadgeSnapshot.self, from: data)
   }
 
   private func connectIfNeeded() {
