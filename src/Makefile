@@ -1,7 +1,5 @@
-all:
-	/usr/bin/python3 ../scripts/update_version.py
-	bash run-xcodegen.sh
-	xcodebuild -configuration Release -alltargets SYMROOT="$(CURDIR)/build"
+all: update-version
+	bash run-xcodebuild.sh $(XCODEBUILD_FLAGS)
 # Copy LaunchDaemons
 	mkdir -p 'build/Release/TrueWidget Privileged Helper.app/Contents/Library'
 	cp -r PrivilegedHelper/LaunchDaemons 'build/Release/TrueWidget Privileged Helper.app/Contents/Library'
@@ -14,8 +12,12 @@ all:
 	$(MAKE) -C .. clean-launch-services-database
 
 clean: purge-swift-package-manager-cache
-	rm -rf TrueWidget.xcodeproj
+	rm -f TrueWidget.xcodeproj/project.pbxproj
 	rm -rf build
+
+.PHONY: update-version
+update-version:
+	/usr/bin/python3 ../scripts/update_version.py
 
 codesign:
 # Helper
@@ -46,7 +48,7 @@ purge-swift-package-manager-cache:
 	rm -rf ~/Library/Developer/Xcode/DerivedData/TrueWidget-*
 	rm -rf ~/Library/Caches/org.swift.swiftpm/repositories/Sparkle-*
 
-xcode:
+xcode: update-version
 	open TrueWidget.xcodeproj
 
 run:

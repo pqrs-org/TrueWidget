@@ -43,6 +43,12 @@ check-staple:
 swift-format:
 	$(MAKE) -C src swift-format
 
+.PHONY: format xcode-project-format
+format: xcode-project-format
+
+xcode-project-format:
+	xcrun xcprojformatter --update src/TrueWidget.xcodeproj
+
 swiftlint:
 	swiftlint
 

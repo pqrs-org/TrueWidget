@@ -1,1 +1,3 @@
-/TrueWidget.xcodeproj/
+/TrueWidget.xcodeproj/*
+!/TrueWidget.xcodeproj/project.xcproj
+/.TrueWidget-distribution.*.xcodeproj/

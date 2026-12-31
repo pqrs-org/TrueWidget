@@ -25,10 +25,9 @@ macOS 13 Ventura or later
 
 System Requirements:
 
-- macOS 15.0+
-- Xcode 16.2+
+- macOS 26.6+
+- Xcode 27.2+
 - Command Line Tools for Xcode
-- [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 
 ### Steps
 
