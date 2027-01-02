@@ -3,6 +3,7 @@ ColumnLimit: 0
 DerivePointerAlignment: false
 AllowShortIfStatementsOnASingleLine: Never
 AllowShortBlocksOnASingleLine: Never
+AllowShortFunctionsOnASingleLine: None
 AllowShortLambdasOnASingleLine: Empty
 PointerAlignment: Left
 IndentCaseLabels: true
@@ -11,3 +12,8 @@ PackConstructorInitializers: Never
 PackArguments:
   BinPack: UseBreakAfter
   BreakAfter: 1
+PackParameters:
+  BinPack: UseBreakAfter
+  BreakAfter: 1
+KeepEmptyLines:
+  AtStartOfBlock: false

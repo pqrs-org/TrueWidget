@@ -199,7 +199,7 @@
       "name": "Products",
       "children": [
         { "path": "<PRODUCTS>/TrueWidget Helper.xpc", "id": "11E3D4D2D02D5A8BD98958AE", "type": "wrapper.xpc-service", "index": false, "target-membership": [ { "build-phase": "TrueWidget/copy/Copy Files", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" } ] },
-        { "path": "<PRODUCTS>/TrueWidget Privileged Daemon", "id": "0298B5502402D6F9F536BE37", "index": false, "target-membership": [ { "build-phase": "TrueWidget Privileged Helper/resources", "header-preservation": "remove-on-copy" } ] },
+        { "path": "<PRODUCTS>/TrueWidget Privileged Daemon", "id": "0298B5502402D6F9F536BE37", "type": "compiled.mach-o.executable", "index": false, "target-membership": [ { "build-phase": "TrueWidget Privileged Helper/resources", "header-preservation": "remove-on-copy" } ] },
         { "path": "<PRODUCTS>/TrueWidget Privileged Helper.app", "id": "93528A38952A83B3CAAE0656", "type": "wrapper.application", "index": false },
         { "path": "<PRODUCTS>/TrueWidget.app", "id": "5EC5DAB515592B8B4092E5F6", "type": "wrapper.application", "index": false },
       ],
@@ -243,8 +243,12 @@
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "",
         "CODE_SIGN_ENTITLEMENTS": "TrueWidget/TrueWidget.entitlements",
+        "CODE_SIGN_IDENTITY[config=Debug]": "Apple Development",
+        "CODE_SIGN_IDENTITY[config=Debug][sdk=macosx*]": "-",
+        "CODE_SIGN_STYLE[config=Debug]": "Automatic",
         "COMBINE_HIDPI_IMAGES": "YES",
         "DEAD_CODE_STRIPPING": "YES",
+        "DEVELOPMENT_TEAM[config=Debug]": "",
         "INFOPLIST_FILE": "TrueWidget/Info.plist",
         "LD_RUNPATH_SEARCH_PATHS": [
           "$(inherited)",
@@ -253,6 +257,7 @@
         "MACOSX_DEPLOYMENT_TARGET": "13.0",
         "OTHER_SWIFT_FLAGS": "-warnings-as-errors",
         "PRODUCT_BUNDLE_IDENTIFIER": "org.pqrs.TrueWidget",
+        "PROVISIONING_PROFILE_SPECIFIER[config=Debug]": "",
         "SDKROOT": "macosx",
         "SWIFT_VERSION": "6.0",
       },
@@ -265,8 +270,12 @@
         "compile-sources",
       ],
       "build-settings": {
+        "CODE_SIGN_IDENTITY[config=Debug]": "Apple Development",
+        "CODE_SIGN_IDENTITY[config=Debug][sdk=macosx*]": "-",
+        "CODE_SIGN_STYLE[config=Debug]": "Automatic",
         "COMBINE_HIDPI_IMAGES": "YES",
         "DEAD_CODE_STRIPPING": "YES",
+        "DEVELOPMENT_TEAM[config=Debug]": "",
         "INFOPLIST_FILE": "Helper/Info.plist",
         "LD_RUNPATH_SEARCH_PATHS": [
           "$(inherited)",
@@ -275,6 +284,7 @@
         "MACOSX_DEPLOYMENT_TARGET": "13.0",
         "OTHER_SWIFT_FLAGS": "-warnings-as-errors",
         "PRODUCT_BUNDLE_IDENTIFIER": "org.pqrs.TrueWidget.Helper",
+        "PROVISIONING_PROFILE_SPECIFIER[config=Debug]": "",
         "SDKROOT": "macosx",
         "SWIFT_VERSION": "6.0",
       },
@@ -320,9 +330,13 @@
         "resources",
       ],
       "build-settings": {
+        "CODE_SIGN_IDENTITY[config=Debug]": "Apple Development",
+        "CODE_SIGN_IDENTITY[config=Debug][sdk=macosx*]": "-",
+        "CODE_SIGN_STYLE[config=Debug]": "Automatic",
         "COMBINE_HIDPI_IMAGES": "YES",
         "CREATE_INFOPLIST_SECTION_IN_BINARY": "YES",
         "DEAD_CODE_STRIPPING": "YES",
+        "DEVELOPMENT_TEAM[config=Debug]": "",
         "INFOPLIST_FILE": "PrivilegedHelper/PrivilegedDaemon/Info.plist",
         "LD_RUNPATH_SEARCH_PATHS": [
           "$(inherited)",
@@ -331,6 +345,7 @@
         "MACOSX_DEPLOYMENT_TARGET": "13.0",
         "OTHER_SWIFT_FLAGS": "-warnings-as-errors",
         "PRODUCT_BUNDLE_IDENTIFIER": "org.pqrs.TrueWidget.PrivilegedDaemon",
+        "PROVISIONING_PROFILE_SPECIFIER[config=Debug]": "",
         "SDKROOT": "macosx",
         "SWIFT_VERSION": "6.0",
       },

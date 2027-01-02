@@ -33,32 +33,14 @@ struct SettingsAutoVolumeUnmounterView: View {
           refreshPrivilegedDaemonStatus()
         }
 
-        VStack(alignment: .leading, spacing: 8) {
-          Label(
-            """
-            Volumes selected here are automatically unmounted once when TrueWidget launches.
-            This feature requires the TrueWidget Privileged Helper.
-            """,
-            systemImage: InfoBorder.icon
-          )
-
-          Button("Open System Settings...") {
-            if !daemonEnabled {
-              daemonEnabled = PrivilegedDaemonClient.shared.registerDaemon()
-            }
-            SMAppService.openSystemSettingsLoginItems()
+        PrivilegedHelperPermissionNotice(
+          daemonEnabled: daemonEnabled,
+          isFeatureEnabled: userSettings.autoVolumeUnmounterEnabled
+        ) {
+          if !daemonEnabled {
+            daemonEnabled = PrivilegedDaemonClient.shared.registerDaemon()
           }
-        }
-        .modifier(InfoBorder())
-
-        if userSettings.autoVolumeUnmounterEnabled && !daemonEnabled {
-          Label(
-            "To unmount volumes, the TrueWidget Privileged Helper must be enabled.",
-            systemImage: WarningBorder.icon
-          )
-          .lineLimit(nil)
-          .fixedSize(horizontal: false, vertical: true)
-          .modifier(WarningBorder())
+          SMAppService.openSystemSettingsLoginItems()
         }
 
         if userSettings.autoVolumeUnmounterEnabled {
@@ -185,4 +167,75 @@ struct SettingsAutoVolumeUnmounterView: View {
   private func refreshPrivilegedDaemonStatus() {
     daemonEnabled = PrivilegedDaemonClient.shared.daemonEnabled()
   }
+}
+
+private struct PrivilegedHelperPermissionNotice: View {
+  let daemonEnabled: Bool
+  let isFeatureEnabled: Bool
+  let openSettings: () -> Void
+
+  private var showsWarning: Bool { isFeatureEnabled && !daemonEnabled }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Label(
+        """
+        Volumes selected here are automatically unmounted once when TrueWidget launches.
+        This feature requires the TrueWidget Privileged Helper.
+        """,
+        systemImage: showsWarning ? WarningBorder.icon : InfoBorder.icon
+      )
+
+      if isFeatureEnabled {
+        HStack {
+          Label(
+            daemonEnabled ? "Privileged Helper: Enabled" : "Privileged Helper: Not enabled",
+            systemImage: daemonEnabled ? "checkmark.circle" : "xmark.circle"
+          )
+          .font(.caption)
+          .foregroundStyle(daemonEnabled ? Color.green : Color.red)
+
+          Spacer(minLength: 12)
+
+          PermissionSettingsButton(
+            isGranted: daemonEnabled,
+            openSettings: openSettings
+          )
+        }
+      } else {
+        Label("No action needed.", systemImage: "checkmark.circle")
+          .font(.caption)
+          .foregroundStyle(.secondary)
+      }
+    }
+    .lineLimit(nil)
+    .fixedSize(horizontal: false, vertical: true)
+    .if(showsWarning) { $0.modifier(WarningBorder()) }
+    .if(!showsWarning) { $0.modifier(InfoBorder()) }
+  }
+}
+
+struct PrivilegedHelperPermissionNoticePreview: View {
+  var body: some View {
+    VStack(alignment: .leading, spacing: 16) {
+      Text("Volumes · All macOS versions").font(.headline)
+
+      PrivilegedHelperPermissionNotice(daemonEnabled: true, isFeatureEnabled: true) {
+        SMAppService.openSystemSettingsLoginItems()
+      }
+      PrivilegedHelperPermissionNotice(daemonEnabled: false, isFeatureEnabled: true) {
+        SMAppService.openSystemSettingsLoginItems()
+      }
+      PrivilegedHelperPermissionNotice(daemonEnabled: false, isFeatureEnabled: false) {
+        SMAppService.openSystemSettingsLoginItems()
+      }
+    }
+  }
+}
+
+@available(macOS 14.0, *)
+#Preview("Privileged Helper access", traits: .sizeThatFitsLayout) {
+  PrivilegedHelperPermissionNoticePreview()
+    .padding()
+    .frame(width: 750)
 }

@@ -10,21 +10,15 @@ struct SettingsDockBadgesView: View {
         Toggle("Show Dock badges", isOn: $userSettings.showDockBadges)
           .switchToggleStyle()
 
-        VStack(alignment: .leading, spacing: 8) {
-          Label(permissionNotice, systemImage: InfoBorder.icon)
-
-          if userSettings.showDockBadges && userSettings.hasDockBadgeAccess == false {
-            Text(permissionInstructions)
-              .font(.caption)
-          }
-
-          Button("Open System Settings...") {
-            if let settingsURL = permissionSettingsURL {
-              openURL(settingsURL)
-            }
+        DockBadgePermissionNotice(
+          dockBadgeAccess: userSettings.hasDockBadgeAccess,
+          isFeatureEnabled: userSettings.showDockBadges,
+          settings: .current
+        ) {
+          if let settingsURL = AccessibilitySettings.current.settingsURL {
+            openURL(settingsURL)
           }
         }
-        .modifier(InfoBorder())
 
         if userSettings.showDockBadges {
           Toggle("Click a badge to activate its app", isOn: $userSettings.dockBadgesClickToFocus)
@@ -86,9 +80,25 @@ struct SettingsDockBadgesView: View {
       .frame(maxWidth: .infinity, alignment: .leading)
     }
   }
+}
 
-  private var permissionSettingsURL: URL? {
+private enum AccessibilitySettings {
+  case accessibility
+  case deviceControlAndDataAccess
+  case protectionOverride
+
+  static var current: Self {
     if #available(macOS 27.3, *) {
+      return .protectionOverride
+    }
+    if #available(macOS 27, *) {
+      return .deviceControlAndDataAccess
+    }
+    return .accessibility
+  }
+
+  var settingsURL: URL? {
+    if self == .protectionOverride {
       return URL(
         string:
           "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility"
@@ -97,9 +107,67 @@ struct SettingsDockBadgesView: View {
     return URL(
       string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
   }
+}
+
+private struct DockBadgePermissionNotice: View {
+  let dockBadgeAccess: Bool?
+  let isFeatureEnabled: Bool
+  let settings: AccessibilitySettings
+  let openSettings: () -> Void
+
+  private var showsWarning: Bool { isFeatureEnabled && dockBadgeAccess == false }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Label(
+        permissionNotice,
+        systemImage: showsWarning ? WarningBorder.icon : InfoBorder.icon
+      )
+
+      if showsWarning {
+        Text(permissionInstructions)
+          .font(.caption)
+      }
+
+      if isFeatureEnabled {
+        HStack {
+          permissionStatus
+            .font(.caption)
+
+          Spacer(minLength: 12)
+
+          PermissionSettingsButton(
+            isGranted: dockBadgeAccess == true,
+            openSettings: openSettings
+          )
+        }
+      } else {
+        Label("No action needed.", systemImage: "checkmark.circle")
+          .font(.caption)
+          .foregroundStyle(.secondary)
+      }
+    }
+    .lineLimit(nil)
+    .fixedSize(horizontal: false, vertical: true)
+    .if(showsWarning) { $0.modifier(WarningBorder()) }
+    .if(!showsWarning) { $0.modifier(InfoBorder()) }
+  }
+
+  @ViewBuilder private var permissionStatus: some View {
+    switch dockBadgeAccess {
+    case true?:
+      Label("Dock access: Granted", systemImage: "checkmark.circle")
+        .foregroundStyle(.green)
+    case false?:
+      Label("Dock access: Not granted", systemImage: "xmark.circle")
+        .foregroundStyle(.red)
+    case nil:
+      Label("Dock access: Unknown", systemImage: "questionmark.circle")
+    }
+  }
 
   private var permissionNotice: LocalizedStringKey {
-    if #available(macOS 27.3, *) {
+    if settings == .protectionOverride {
       return """
         Showing Dock badges requires access to the Dock through System & App Protection Override. \
         Full override grants broad access to your Mac. For Dock badges, TrueWidget reads only the Dock.
@@ -109,15 +177,115 @@ struct SettingsDockBadgesView: View {
   }
 
   private var permissionInstructions: LocalizedStringKey {
-    if #available(macOS 27.3, *) {
+    if settings == .protectionOverride {
       return """
         Open System Settings → Privacy & Security → System & App Protection Override.
         Click +, add TrueWidget, then choose Override System Protections. Review each item and click OK, then click Allow System & App Protection Override and authenticate.
         """
     }
-    if #available(macOS 27, *) {
+    if settings == .deviceControlAndDataAccess {
       return "Go to System Settings → Privacy & Security → Device Control and Data Access."
     }
     return "Allow access in System Settings → Privacy & Security → Accessibility."
   }
+}
+
+struct PermissionSettingsButton: View {
+  @State private var isOpeningSettings = false
+
+  let isGranted: Bool
+  let openSettings: () -> Void
+
+  var body: some View {
+    Button {
+      isOpeningSettings = true
+    } label: {
+      HStack(spacing: 6) {
+        if isOpeningSettings {
+          ProgressView()
+            .controlSize(.small)
+            .accessibilityLabel("Opening System Settings")
+        }
+        Label("Open System Settings...", systemImage: "arrow.forward.circle.fill")
+      }
+    }
+    .if(isGranted) {
+      $0.buttonStyle(.borderless)
+        .foregroundStyle(.secondary)
+        .focusable(false)
+    }
+    .if(!isGranted) { $0.buttonStyle(.bordered) }
+    .disabled(isOpeningSettings)
+    .task(id: isOpeningSettings) {
+      guard isOpeningSettings, !Task.isCancelled else { return }
+      await Task.yield()
+      guard !Task.isCancelled else { return }
+      openSettings()
+      if NSWorkspace.shared.frontmostApplication?.bundleIdentifier != "com.apple.systempreferences"
+      {
+        try? await Task.sleep(for: .seconds(8))
+      }
+      guard !Task.isCancelled else { return }
+      isOpeningSettings = false
+    }
+    .onReceive(
+      NSWorkspace.shared.notificationCenter.publisher(
+        for: NSWorkspace.didActivateApplicationNotification)
+    ) { notification in
+      let application =
+        notification.userInfo?[NSWorkspace.applicationUserInfoKey]
+        as? NSRunningApplication
+      if isOpeningSettings && application?.bundleIdentifier == "com.apple.systempreferences" {
+        isOpeningSettings = false
+      }
+    }
+  }
+}
+
+private struct DockBadgePermissionNoticePreview: View {
+  @Environment(\.openURL) private var openURL
+
+  let title: LocalizedStringKey
+  let settings: AccessibilitySettings
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 16) {
+      Text(title).font(.headline)
+
+      DockBadgePermissionNotice(
+        dockBadgeAccess: true, isFeatureEnabled: true, settings: settings
+      ) { openCurrentSettings() }
+      DockBadgePermissionNotice(
+        dockBadgeAccess: false, isFeatureEnabled: true, settings: settings
+      ) { openCurrentSettings() }
+      DockBadgePermissionNotice(
+        dockBadgeAccess: nil, isFeatureEnabled: true, settings: settings
+      ) { openCurrentSettings() }
+      DockBadgePermissionNotice(
+        dockBadgeAccess: false, isFeatureEnabled: false, settings: settings
+      ) { openCurrentSettings() }
+    }
+  }
+
+  private func openCurrentSettings() {
+    if let url = AccessibilitySettings.current.settingsURL {
+      openURL(url)
+    }
+  }
+}
+
+@available(macOS 14.0, *)
+#Preview("Dock and Volumes permissions", traits: .sizeThatFitsLayout) {
+  ScrollView {
+    VStack(alignment: .leading, spacing: 24) {
+      DockBadgePermissionNoticePreview(
+        title: "Dock · macOS 27.3 and later", settings: .protectionOverride)
+      DockBadgePermissionNoticePreview(
+        title: "Dock · macOS 27.0–27.2", settings: .deviceControlAndDataAccess)
+      DockBadgePermissionNoticePreview(title: "Dock · macOS 13–26", settings: .accessibility)
+      PrivilegedHelperPermissionNoticePreview()
+    }
+    .padding()
+  }
+  .frame(width: 750, height: 560)
 }

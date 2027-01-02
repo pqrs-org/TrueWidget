@@ -15,10 +15,12 @@ struct WarningBorder: ViewModifier {
       .overlay(
         RoundedRectangle(cornerRadius: 8)
           .stroke(Color.warningForeground, lineWidth: 4)
+          .allowsHitTesting(false)
       )
       .overlay(
         RoundedRectangle(cornerRadius: 8)
           .stroke(Color.warningBackground, lineWidth: 2)
+          .allowsHitTesting(false)
       )
       .padding(2)
   }
